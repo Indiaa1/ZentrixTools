@@ -1,0 +1,8 @@
+{
+  "name": "ZentrixTools",
+  "description": "Free, instant, and transparent online calculators for math, finance, salary, tax, dates, fitness, nutrition, and academics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
