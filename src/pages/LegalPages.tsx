@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, ChevronRight, Mail, Send } from 'lucide-react';
+import { Check, CheckCircle2, ChevronRight, Copy, Mail, Send } from 'lucide-react';
 import { SITE_CONFIG } from '../data/site';
 import { Link } from '../router/RouterContext';
 
@@ -16,23 +16,32 @@ function LegalShell({
 }) {
   return (
     <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
-      <header className="space-y-3 border-b border-slate-200 pb-6">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs sm:text-sm text-slate-500">
-          <Link to="/" className="hover:text-[#1D4ED8] transition-colors">
-            Home
-          </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-          <span className="text-slate-800 font-medium">{breadcrumb}</span>
-        </nav>
-        <h1 className="text-2xl sm:text-4xl font-display font-bold tracking-tight text-[#0F172A]">
-          {title}
-        </h1>
-        <p className="text-sm sm:text-base text-slate-600 leading-relaxed">{subtitle}</p>
-        <p className="text-xs text-slate-500">
-          Last updated: {SITE_CONFIG.lastUpdatedIso} · {SITE_CONFIG.canonicalOrigin}
-        </p>
+      <header className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-xs">
+        <div
+          aria-hidden="true"
+          className="h-1.5 w-full bg-gradient-to-r from-indigo-600 via-blue-500 to-teal-500"
+        />
+        <div className="p-6 sm:p-8 space-y-3">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center gap-1.5 text-xs sm:text-sm text-slate-500"
+          >
+            <Link to="/" className="hover:text-indigo-700 transition-colors">
+              Home
+            </Link>
+            <ChevronRight className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+            <span className="text-slate-800 font-semibold">{breadcrumb}</span>
+          </nav>
+          <h1 className="text-2xl sm:text-4xl font-display font-extrabold tracking-tight text-[#0F172A]">
+            {title}
+          </h1>
+          <p className="text-sm sm:text-base text-slate-600 leading-relaxed">{subtitle}</p>
+          <p className="text-xs text-slate-500">
+            Last updated: {SITE_CONFIG.lastUpdatedIso} · {SITE_CONFIG.canonicalOrigin}
+          </p>
+        </div>
       </header>
-      <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6 text-sm sm:text-base text-slate-700 leading-relaxed">
+      <div className="bg-white border border-slate-200/90 rounded-2xl shadow-xs p-6 sm:p-8 space-y-6 text-sm sm:text-base text-slate-700 leading-relaxed">
         {children}
       </div>
     </article>
@@ -93,9 +102,16 @@ export function AboutPage() {
           We continuously expand our calculator suite based on real user needs. If you spot a tax
           slab update, menu nutrition change, or want to request a new Phase-2 tool, reach out on
           our{' '}
-          <Link to="/contact/" className="text-[#1D4ED8] font-medium hover:underline">
+          <Link to="/contact/" className="text-indigo-700 font-semibold hover:underline">
             Contact page
-          </Link>
+          </Link>{' '}
+          or email us directly at{' '}
+          <a
+            href={`mailto:${SITE_CONFIG.supportEmail}`}
+            className="font-mono text-indigo-700 font-semibold hover:underline"
+          >
+            {SITE_CONFIG.supportEmail}
+          </a>
           .
         </p>
       </section>
@@ -110,6 +126,29 @@ export function ContactPage() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(SITE_CONFIG.supportEmail);
+      setCopiedEmail(true);
+      window.setTimeout(() => setCopiedEmail(false), 1800);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = SITE_CONFIG.supportEmail;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        setCopiedEmail(true);
+        window.setTimeout(() => setCopiedEmail(false), 1800);
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -134,54 +173,90 @@ export function ContactPage() {
             We review every formula inquiry, bug report, and tool suggestion. Typical response time
             is 1–2 business days.
           </p>
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <Mail className="w-4 h-4 text-[#1D4ED8]" aria-hidden="true" />
-              Email Support
+          <div className="p-5 rounded-2xl bg-gradient-to-br from-indigo-50 via-blue-50/70 to-white border border-indigo-200 space-y-3">
+            <div className="flex items-center gap-2.5 text-sm font-bold text-indigo-950">
+              <span className="w-8 h-8 rounded-lg inline-flex items-center justify-center bg-gradient-to-br from-indigo-600 to-blue-600 text-white shadow-xs">
+                <Mail className="w-4 h-4" aria-hidden="true" />
+              </span>
+              Official Support Email
             </div>
             <a
               href={`mailto:${SITE_CONFIG.supportEmail}`}
-              className="text-sm font-mono text-[#1D4ED8] hover:underline block"
+              className="text-sm sm:text-base font-mono font-bold text-indigo-700 hover:underline block break-all"
             >
               {SITE_CONFIG.supportEmail}
             </a>
-            <p className="text-xs text-slate-500">
-              Include the calculator URL and sample inputs if reporting a discrepancy.
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <a
+                href={`mailto:${SITE_CONFIG.supportEmail}`}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-gradient-to-r from-indigo-600 to-blue-600 rounded-lg hover:from-indigo-700 hover:to-blue-700 transition-all whitespace-nowrap shrink-0"
+              >
+                <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+                Send Email
+              </a>
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-white border border-indigo-200 rounded-lg hover:bg-indigo-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {copiedEmail ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
+                    Copied!
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                    Copy Email
+                  </>
+                )}
+              </button>
+            </div>
+            <p className="text-xs text-slate-600 pt-1">
+              Include the calculator URL and sample inputs if reporting a calculation question.
             </p>
           </div>
         </div>
 
         <div className="md:col-span-7">
           {submitted ? (
-            <div className="p-6 rounded-xl bg-emerald-50 border border-emerald-200 space-y-3">
+            <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-3">
               <div className="flex items-center gap-2 text-emerald-900 font-display font-bold text-base">
                 <CheckCircle2 className="w-5 h-5 text-emerald-700" aria-hidden="true" />
-                Message Recorded
+                Message Prepared
               </div>
               <p className="text-sm text-emerald-900">
-                Thank you, <strong>{name}</strong>. Your inquiry regarding <em>{topic}</em> has been
-                prepared. Because ZentrixTools runs as a privacy-first static edge site, you can also
-                send a copy directly via email to{' '}
+                Thank you, <strong>{name}</strong>. Your inquiry regarding <em>{topic}</em> is ready.
+                Click below to open your email client and send it directly to{' '}
                 <a
                   href={`mailto:${SITE_CONFIG.supportEmail}?subject=${encodeURIComponent(topic)}&body=${encodeURIComponent(`From: ${name} (${email})\n\n${message}`)}`}
-                  className="underline font-medium"
+                  className="underline font-semibold"
                 >
                   {SITE_CONFIG.supportEmail}
                 </a>
                 .
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSubmitted(false);
-                  setName('');
-                  setEmail('');
-                  setMessage('');
-                }}
-                className="px-4 py-2 text-xs font-semibold text-emerald-900 bg-white border border-emerald-300 rounded-lg hover:bg-emerald-100 cursor-pointer"
-              >
-                Send another message
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <a
+                  href={`mailto:${SITE_CONFIG.supportEmail}?subject=${encodeURIComponent(topic)}&body=${encodeURIComponent(`From: ${name} (${email})\n\n${message}`)}`}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-700 rounded-lg hover:bg-emerald-800"
+                >
+                  <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+                  Open in Mail App
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmitted(false);
+                    setName('');
+                    setEmail('');
+                    setMessage('');
+                  }}
+                  className="px-4 py-2 text-xs font-semibold text-emerald-900 bg-white border border-emerald-300 rounded-lg hover:bg-emerald-100 cursor-pointer"
+                >
+                  Send another message
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -202,7 +277,7 @@ export function ContactPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Alex Morgan"
-                    className="w-full h-11 px-3.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/20 focus:outline-none"
+                    className="w-full h-11 px-3.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -216,7 +291,7 @@ export function ContactPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full h-11 px-3.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/20 focus:outline-none"
+                    className="w-full h-11 px-3.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
                   />
                 </div>
               </div>
@@ -229,7 +304,7 @@ export function ContactPage() {
                   id="c-topic"
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
-                  className="w-full h-11 px-3.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+                  className="w-full h-11 px-3.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
                 >
                   <option>Calculator Feedback / Formula Question</option>
                   <option>Request a New Calculator</option>
@@ -249,13 +324,13 @@ export function ContactPage() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Share details, tool URL, or suggested values..."
-                  className="w-full p-3.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/20 focus:outline-none"
+                  className="w-full p-3.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#1D4ED8] rounded-lg hover:bg-[#1E40AF] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-blue-600 rounded-lg shadow-xs hover:from-indigo-700 hover:to-blue-700 transition-all cursor-pointer"
               >
                 <Send className="w-4 h-4" aria-hidden="true" />
                 Submit Message

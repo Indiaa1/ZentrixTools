@@ -204,9 +204,10 @@ export function getRouteSeo(rawPathname: string): RouteSeoMetadata {
       jsonLd: [
         {
           '@context': 'https://schema.org',
-          '@type': 'WebApplication',
+          '@type': ['SoftwareApplication', 'WebApplication'],
           name: tool.title,
           url: canonical,
+          image: SITE_CONFIG.logoUrl,
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'All',
           browserRequirements: 'Requires JavaScript',
@@ -220,6 +221,7 @@ export function getRouteSeo(rawPathname: string): RouteSeoMetadata {
             '@type': 'Organization',
             name: SITE_CONFIG.brandName,
             url: `${SITE_CONFIG.canonicalOrigin}/`,
+            logo: SITE_CONFIG.logoUrl,
           },
         },
         {

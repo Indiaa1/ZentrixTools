@@ -44,12 +44,16 @@ export function TdeeCalculator() {
     unit === 'metric'
       ? parseSafeNumber(weightKgStr)
       : parseSafeNumber(weightLbStr) * 0.45359237;
+  const inchesVal = heightInStr.trim() === '' ? 0 : parseSafeNumber(heightInStr);
+  const imperialInchesValid =
+    unit === 'metric' || (Number.isFinite(inchesVal) && inchesVal >= 0 && inchesVal < 12);
   const heightCm =
     unit === 'metric'
       ? parseSafeNumber(heightCmStr)
-      : (parseSafeNumber(heightFtStr) * 12 + (parseSafeNumber(heightInStr) || 0)) * 2.54;
+      : (parseSafeNumber(heightFtStr) * 12 + inchesVal) * 2.54;
 
   const valid =
+    imperialInchesValid &&
     Number.isFinite(age) &&
     age >= 13 &&
     age <= 110 &&
@@ -463,10 +467,10 @@ export function ChipotleCalorieCalculator() {
     { calories: 0, protein: 0, carbs: 0, fat: 0, sodium: 0 }
   );
 
-  const macroKcal = Math.max(1, totals.protein * 4 + totals.carbs * 4 + totals.fat * 9);
-  const pPct = Math.round(((totals.protein * 4) / macroKcal) * 100);
-  const cPct = Math.round(((totals.carbs * 4) / macroKcal) * 100);
-  const fPct = Math.max(0, 100 - pPct - cPct);
+  const rawMacroKcal = totals.protein * 4 + totals.carbs * 4 + totals.fat * 9;
+  const pPct = rawMacroKcal > 0 ? Math.round(((totals.protein * 4) / rawMacroKcal) * 100) : 0;
+  const cPct = rawMacroKcal > 0 ? Math.round(((totals.carbs * 4) / rawMacroKcal) * 100) : 0;
+  const fPct = rawMacroKcal > 0 ? Math.max(0, 100 - pPct - cPct) : 0;
 
   const copyText = `Chipotle Meal (${baseItem.name}): ${Math.round(totals.calories)} kcal | Protein: ${formatNumber(totals.protein, 1)}g | Carbs: ${formatNumber(totals.carbs, 1)}g | Fat: ${formatNumber(totals.fat, 1)}g | Sodium: ${Math.round(totals.sodium)}mg`;
 
@@ -803,6 +807,7 @@ export function StarbucksCalorieCalculator() {
               min="0"
               max="12"
               step="1"
+              disabled={syrupId === 'none'}
             />
           </div>
 

@@ -6,9 +6,9 @@ export const SITE_CONFIG = {
     'Free, instant, and transparent online calculators for percent change, RD, CAGR, NSC, income tax, in-hand salary, California paycheck, TDEE, age, NDA eligibility, Chipotle & Starbucks calories, and VIT GPA.',
   ogImage: 'https://zentrixtools.fsite.workers.dev/og-image.png',
   logoUrl: 'https://zentrixtools.fsite.workers.dev/icon-512.png',
-  supportEmail: 'support@zentrixtools.dev',
+  supportEmail: 'cnow20874@gmail.com',
   copyrightYear: 2026,
-  lastUpdatedIso: '2026-12-05',
+  lastUpdatedIso: '2026-12-06',
 } as const;
 
 export function buildCanonicalUrl(pathname: string): string {

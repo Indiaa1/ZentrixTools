@@ -385,8 +385,37 @@ interface JobTenureRow {
 function daysToYmdApprox(totalDays: number): { years: number; months: number; days: number } {
   const years = Math.floor(totalDays / 365.2425);
   const remAfterYears = Math.round(totalDays - years * 365.2425);
-  const months = Math.floor(remAfterYears / 30.436875);
-  const days = Math.max(0, Math.round(remAfterYears - months * 30.436875));
+  let months = Math.floor(remAfterYears / 30.436875);
+  let days = Math.max(0, Math.round(remAfterYears - months * 30.436875));
+  if (days >= 30) {
+    months += Math.floor(days / 30);
+    days = days % 30;
+  }
+  const extraYears = Math.floor(months / 12);
+  return { years: years + extraYears, months: months % 12, days };
+}
+
+function sumCalendarDiffs(diffs: { years: number; months: number; days: number }[]): {
+  years: number;
+  months: number;
+  days: number;
+} {
+  let years = 0;
+  let months = 0;
+  let days = 0;
+  for (const d of diffs) {
+    years += d.years;
+    months += d.months;
+    days += d.days;
+  }
+  if (days >= 30) {
+    months += Math.floor(days / 30);
+    days = days % 30;
+  }
+  if (months >= 12) {
+    years += Math.floor(months / 12);
+    months = months % 12;
+  }
   return { years, months, days };
 }
 
@@ -459,15 +488,14 @@ export function ExperienceCalculator() {
     mergedDays = merged.reduce((sum, iv) => sum + (iv.end - iv.start), 0);
   }
 
-  // Exact single-row YMD when 1 row, or reconciled YMD when multiple rows
-  const totalYmd =
-    !hasInvalid && evaluated.length === 1 && evaluated[0].diff
-      ? {
-          years: evaluated[0].diff.years,
-          months: evaluated[0].diff.months,
-          days: evaluated[0].diff.days,
-        }
-      : daysToYmdApprox(summedDays);
+  // Exact calendar addition across all tenures
+  const totalYmd = !hasInvalid
+    ? sumCalendarDiffs(
+        evaluated
+          .map((item) => item.diff)
+          .filter((d): d is NonNullable<typeof d> => Boolean(d))
+      )
+    : { years: 0, months: 0, days: 0 };
 
   const netYmd = daysToYmdApprox(mergedDays);
 

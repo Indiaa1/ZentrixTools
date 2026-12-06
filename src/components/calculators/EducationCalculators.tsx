@@ -43,10 +43,13 @@ export function AttendanceCalculator() {
       if (targetDecimal >= 1) {
         classesNeeded = 'impossible';
       } else {
-        classesNeeded = Math.max(0, Math.ceil((targetDecimal * held - attended) / (1 - targetDecimal)));
+        classesNeeded = Math.max(
+          0,
+          Math.ceil((targetDecimal * held - attended) / (1 - targetDecimal) - 1e-12)
+        );
       }
     } else {
-      safeLeaves = Math.max(0, Math.floor(attended / targetDecimal - held));
+      safeLeaves = Math.max(0, Math.floor(attended / targetDecimal - held + 1e-12));
     }
   }
 

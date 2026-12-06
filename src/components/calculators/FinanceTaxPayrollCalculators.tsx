@@ -47,12 +47,14 @@ export function InHandSalaryCalculator() {
 
   if (valid) {
     annualBasic = ctc * (basicPct / 100);
+    const fullPf = annualBasic * (INDIA_SAVINGS_DEFAULTS.epfRatePercent / 100);
     if (pfMode === 'capped') {
-      employerPf = INDIA_SAVINGS_DEFAULTS.epfMonthlyCap * 12;
-      employeePf = INDIA_SAVINGS_DEFAULTS.epfMonthlyCap * 12;
+      const capped = Math.min(fullPf, INDIA_SAVINGS_DEFAULTS.epfMonthlyCap * 12);
+      employerPf = capped;
+      employeePf = capped;
     } else if (pfMode === 'percent12') {
-      employerPf = annualBasic * (INDIA_SAVINGS_DEFAULTS.epfRatePercent / 100);
-      employeePf = annualBasic * (INDIA_SAVINGS_DEFAULTS.epfRatePercent / 100);
+      employerPf = fullPf;
+      employeePf = fullPf;
     }
 
     gratuity = includeGratuity
@@ -60,12 +62,13 @@ export function InHandSalaryCalculator() {
       : 0;
 
     annualGross = Math.max(0, ctc - employerPf - gratuity);
+    const safeOldDed = Number.isFinite(oldDed) ? Math.max(0, oldDed) : 0;
     const taxCalc = calculateIndiaIncomeTax({
       grossIncome: annualGross,
       yearId: 'ay-2026-27',
       isSalaried: true,
       ageGroup: 'below60',
-      oldRegimeDeductions: Number.isFinite(oldDed) ? oldDed + employeePf : employeePf,
+      oldRegimeDeductions: safeOldDed + employeePf,
     });
 
     annualTax = regime === 'new' ? taxCalc.newRegime.totalTax : taxCalc.oldRegime.totalTax;

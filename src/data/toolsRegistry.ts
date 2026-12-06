@@ -781,9 +781,10 @@ export const CORE_TOOLS: CoreToolDefinition[] = [
         title: 'Leap-Year Interval',
         inputs: 'Start Date = 2020-02-29, End Date = 2026-03-01',
         steps: [
-          'Exact calendar delta spans 6 full years plus 1 day across two leap years (2020 & 2024)',
+          'Year difference = 6, Month difference = 1, Day difference = 1 − 29 = −28',
+          'Borrow February 2026 (28 days): −28 + 28 = 0 days, 1 − 1 = 0 months across two leap years (2020 & 2024)',
         ],
-        result: '6 Years, 0 Months, 1 Day (2,192 total days)',
+        result: '6 Years, 0 Months, 0 Days (2,192 total days)',
       },
     ],
     faqs: [
